@@ -2,7 +2,15 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5a3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stretching">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Stretching in famiglia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -21,7 +29,8 @@ h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:24px;margin:0 0 12px}
 .band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
 .wrap{max-width:1000px;margin:auto}
-.top{background:var(--cor);color:#fff}
+.top{background:var(--cor);color:#fff;padding-top:calc(clamp(22px,4vw,48px) + env(safe-area-inset-top));padding-left:max(5vw,16px,env(safe-area-inset-left));padding-right:max(5vw,16px,env(safe-area-inset-right))}
+body{padding-bottom:env(safe-area-inset-bottom)}
 .top p{margin:6px 0 0;opacity:.92}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:20px}
 .ring{position:relative;aspect-ratio:1;max-width:360px;width:100%;margin:auto}
@@ -76,7 +85,7 @@ svg .ar{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:4 4;opacit
 .bigp{width:100%;height:auto;display:block;color:#fff}
 .tip a{color:#fff;font-weight:700}
 @media(max-width:420px){li{grid-template-columns:30px 52px minmax(0,1fr) auto;padding:8px 10px;gap:8px}.th{width:52px;height:40px}}
-.kids{position:fixed;left:50%;top:16px;transform:translate(-50%,-140%);background:var(--tea);color:#fff;border-radius:18px;padding:16px 22px;text-align:center;z-index:8;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s;width:min(92vw,420px)}
+.kids{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-140%);background:var(--tea);color:#fff;border-radius:18px;padding:16px 22px;text-align:center;z-index:8;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s;width:min(92vw,420px)}
 .kids b{display:block;font-family:Fredoka,sans-serif;font-size:28px}.kids.show{transform:translate(-50%,0)}
 @media(max-width:700px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.ring{max-width:290px}}
 @media(prefers-reduced-motion:reduce){.bar i,#arc{transition:none!important}}
