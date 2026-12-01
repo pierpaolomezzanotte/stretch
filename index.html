@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stretching in famiglia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: allegro, da palestra di quartiere, chiaro per bambini di 7 e 9 anni
+   IDEA: la tabella delle presenze di una palestra per ragazzi, con il cronometro dell'allenatore
+   PICTURE: grande anello del timer con nome dell'esercizio e conto alla rovescia
+   COLOUR and TYPE: bianco, corallo #ff5a3c dominante, verde acqua #0a9396, inchiostro #1b1a2e; Fredoka + Nunito
+   LAYOUT: timer in alto, controlli, scaletta esercizi, tabella settimanale */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15131f);--ink:light-dark(#1b1a2e,#f3f1fa);--soft:light-dark(#6a6880,#a9a6bd);--line:light-dark(#ebe8f2,#2b2838);--cor:#ff5a3c;--cor2:light-dark(#fff1ec,#2a1a1a);--tea:#0a9396;--tea2:light-dark(#e3f5f5,#10292a);--card:light-dark(#fff,#1d1a29)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Fredoka,Nunito,sans-serif}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:24px;margin:0 0 12px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1000px;margin:auto}
+.top{background:var(--cor);color:#fff}
+.top p{margin:6px 0 0;opacity:.92}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:20px}
+.ring{position:relative;aspect-ratio:1;max-width:360px;width:100%;margin:auto}
+.ring{cursor:pointer;border-radius:50%;-webkit-tap-highlight-color:transparent}.ring:focus-visible{outline:3px solid #fff;outline-offset:6px}.ring:active{transform:scale(.98)}
+.tap{font-size:14px;font-weight:700;margin-top:8px;opacity:.9}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .in{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:18%}
+.big{font-size:clamp(56px,12vw,88px);font-weight:700;line-height:1}
+.phase{font-weight:700;font-size:13px;letter-spacing:.02em;background:#fff;color:var(--cor);border-radius:99px;padding:3px 12px;justify-self:center;margin-bottom:6px}
+.now{font-family:Fredoka,sans-serif;font-size:clamp(22px,3.5vw,30px);font-weight:600;line-height:1.1}
+.how{font-size:17px;margin:8px 0 0}
+.tip{font-size:15px;opacity:.9;margin-top:6px}
+.mlab{font-size:14px;font-weight:700;margin-top:16px;opacity:.95}
+.modes{margin-top:8px!important}
+.modes,.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{font:inherit;font-weight:700;min-height:44px;padding:0 18px;border-radius:14px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--tea);outline-offset:2px}
+.top button{color:#fff}
+.top button.on,.go{background:#fff;color:var(--cor)!important;border-color:#fff}
+.go{min-width:130px}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:9px;margin-top:22px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;transition:width .4s}
+.meta{display:flex;justify-content:space-between;font-size:14px;margin-top:6px;opacity:.9}
+ol{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+li{display:grid;grid-template-columns:36px 64px minmax(0,1fr) auto;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card);cursor:pointer}
+li .n{font-family:Fredoka;font-weight:700;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--tea2);color:var(--tea)}
+li b{display:block}li small{color:var(--soft)}
+li .t{font-weight:700;white-space:nowrap;color:var(--soft)}
+li.cur{border-color:var(--cor);background:var(--cor2)}li.cur .n{background:var(--cor);color:#fff}
+@media(prefers-reduced-motion:reduce){.kids{transition:none}}
+li.done .n{background:var(--tea);color:#fff}li.done b{text-decoration:line-through;opacity:.6}
+.grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.day{aspect-ratio:1;border-radius:12px;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;cursor:pointer;background:var(--card);color:inherit;padding:0;min-height:44px}
+.day.ok{background:var(--tea);border-color:var(--tea);color:#fff}
+.day.today{border-color:var(--cor)}
+.stats{display:flex;gap:18px;margin:16px 0;flex-wrap:wrap}
+.stats div{background:var(--tea2);border-radius:14px;padding:10px 16px}
+.stats b{font-family:Fredoka;font-size:30px;display:block;line-height:1;color:var(--tea)}
+.rules{padding-left:18px;margin:8px 0 0}.rules li{display:list-item;border:0;padding:2px 0;background:none;cursor:auto}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;padding:16px;z-index:9}
+.modal.show{display:grid}
+.modal div{background:var(--card);border-radius:20px;padding:28px;max-width:380px;text-align:center}
+.modal button{color:var(--cor);margin-top:14px}
+
+svg polyline,svg line{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+svg .hd{fill:currentColor}svg .gr{stroke-width:2;opacity:.35}svg .wl{fill:currentColor;opacity:.25;stroke:none}
+svg .ar{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:4 4;opacity:.6}
+.th{width:64px;height:48px;color:var(--tea)}li.cur .th{color:var(--cor)}
+.pose{background:rgba(255,255,255,.16);border-radius:18px;padding:8px;margin-bottom:12px;max-width:300px}
+.bigp{width:100%;height:auto;display:block;color:#fff}
+.tip a{color:#fff;font-weight:700}
+@media(max-width:420px){li{grid-template-columns:30px 52px minmax(0,1fr) auto;padding:8px 10px;gap:8px}.th{width:52px;height:40px}}
+.kids{position:fixed;left:50%;top:16px;transform:translate(-50%,-140%);background:var(--tea);color:#fff;border-radius:18px;padding:16px 22px;text-align:center;z-index:8;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s;width:min(92vw,420px)}
+.kids b{display:block;font-family:Fredoka,sans-serif;font-size:28px}.kids.show{transform:translate(-50%,0)}
+@media(max-width:700px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}.ring{max-width:290px}}
+@media(prefers-reduced-motion:reduce){.bar i,#arc{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="band top"><div class="wrap">
+  <h1>Stretching in famiglia</h1>
+  <p>Gambe più flessibili in 7–11 minuti, tutti insieme, la sera prima di dormire.</p>
+  <div class="hero">
+    <div class="ring" id="ring" role="button" tabindex="0" aria-label="Avvia o ferma il cronometro">
+      <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="88" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="14"/><circle id="arc" cx="100" cy="100" r="88" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-dasharray="553" stroke-dashoffset="0" style="transition:stroke-dashoffset .9s linear"/></svg>
+      <div class="in"><span class="phase" id="phase">Pronti?</span><span class="big" id="time">0:00</span><span class="tap" id="tap">Tocca per partire</span></div>
+    </div>
+    <div>
+      <div class="pose" id="pose"></div>
+      <div class="now" id="now">Premi Via per iniziare</div>
+      <p class="how" id="how">Il timer vi guida esercizio per esercizio, con un suono a ogni cambio.</p>
+      <div class="tip" id="tip"></div>
+      <div class="mlab">Durata degli allungamenti (il riscaldamento è sempre 30–40 s):</div>
+      <div class="modes" role="group" aria-label="Tempo di tenuta">
+        <button id="mKid" class="on">Solo bambine · 20 s</button>
+        <button id="mAd">Solo adulto · 40 s</button>
+        <button id="mMix">Bambine + papà · 40 s</button>
+      </div>
+      <div class="ctrl">
+        <button class="go" id="go">Via</button>
+        <button id="prev" aria-label="Esercizio precedente">Indietro</button>
+        <button id="next" aria-label="Esercizio successivo">Salta</button>
+        <button id="reset">Ricomincia</button>
+        <button id="test">Prova suono</button>
+      </div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="meta"><span id="stepN">Esercizio 0 di 0</span><span id="left">Totale 0 min</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div>
+    <h2>La scaletta</h2>
+    <ol id="list"></ol>
+    <p class="note">Tocca un esercizio per saltarci direttamente.</p>
+  </div>
+  <div>
+    <h2>Il progetto: 6 settimane</h2>
+    <p style="margin:0">Obiettivo: almeno 5 sere su 7. A fine routine la sera di oggi si segna da sola; tocca un giorno per correggerlo.</p>
+    <div class="stats">
+      <div><b id="sWeek">0/7</b>questa settimana</div>
+      <div><b id="sTot">0</b>sere in totale</div>
+      <div><b id="sWk">1</b>settimana su 6</div>
+    </div>
+    <div class="week" id="week"></div>
+    <h2 style="margin-top:24px">Le regole</h2>
+    <ul class="rules">
+      <li>Si scende piano e si resta fermi: niente molleggi.</li>
+      <li>Deve tirare, mai fare male.</li>
+      <li>Si respira lenti, senza trattenere il fiato.</li>
+      <li>Ogni sera un figlio fa l'allenatore e tocca il cronometro.</li>
+      <li>Suoni: bip corti = mancano 3 secondi; un bip lungo = via; quattro note veloci e la voce "Bambine basta, solo papà" = le bambine si fermano, papà continua; tre note che scendono = esercizio finito.</li>
+      <li>La domenica misurate il ponte levatoio e segnatelo in frigo.</li>
+    </ul>
+  </div>
+</div></section>
+
+<div class="kids" id="kids" role="alert"><b>Bambine, basta!</b><span>Riposatevi: continua solo papà per altri 20 secondi</span></div>
+<div class="modal" id="modal"><div><h2>Bravissimi!</h2><p>Routine finita. La sera di oggi è segnata nella tabella.</p><button id="close">Chiudi</button></div></div>
+
+<script>
+{
+const EX=[
+ {p:'marcia',q:'marching in place high knees',n:'Marcia del soldato',h:'Marcia sul posto alzando bene le ginocchia.',t:'Riscaldamento',d:30,fix:1},
+ {p:'calci',q:'butt kicks exercise',n:'Calci al sedere',h:'Corsetta sul posto, talloni verso il sedere.',t:'Riscaldamento',d:30,fix:1},
+ {p:'pendolo',q:'leg swings wall',n:'Gambe a pendolo',h:'Mano al muro, la gamba oscilla avanti e indietro. 10 per lato.',t:'Riscaldamento',d:40,fix:1},
+ {p:'ponte',q:'seated hamstring stretch',n:'Il ponte levatoio',h:'Seduti a gambe tese, ci si piega verso le punte con la schiena lunga.',t:'Se non arrivi ai piedi, tocca gli stinchi.'},
+ {p:'farfalla',q:'butterfly stretch',n:'La farfalla',h:'Piante dei piedi unite, le ginocchia scendono piano verso terra.',t:'Prima sbattete le ali, poi fermi.'},
+ {p:'cav',q:'kneeling hip flexor stretch',n:'Il cavaliere – destra',h:'Ginocchio sinistro a terra, piede destro avanti, bacino in avanti.',t:'Cuscino sotto il ginocchio.'},
+ {p:'cav',q:'kneeling hip flexor stretch',n:'Il cavaliere – sinistra',h:'Ginocchio destro a terra, piede sinistro avanti, bacino in avanti.',t:'Busto dritto, come un cavaliere.'},
+ {p:'fen',q:'standing quad stretch wall',n:'Il fenicottero – destra',h:'Mano al muro, tallone destro verso il sedere.',t:'Ginocchia vicine.'},
+ {p:'fen',q:'standing quad stretch wall',n:'Il fenicottero – sinistra',h:'Mano al muro, tallone sinistro verso il sedere.',t:'Ginocchia vicine.'},
+ {p:'muro',q:'wall calf stretch',n:'Spingi il muro – destra',h:'Gamba destra indietro tesa, tallone ben a terra.',t:'Spingi come se il muro fosse pesante.'},
+ {p:'muro',q:'wall calf stretch',n:'Spingi il muro – sinistra',h:'Gamba sinistra indietro tesa, tallone ben a terra.',t:'Spingi come se il muro fosse pesante.'},
+ {p:'quattro',q:'supine figure 4 stretch',n:'Il numero 4 – destra',h:'Sdraiati, caviglia destra sul ginocchio sinistro, tira la coscia al petto.',t:'Testa giù, spalle rilassate.'},
+ {p:'quattro',q:'supine figure 4 stretch',n:'Il numero 4 – sinistra',h:'Sdraiati, caviglia sinistra sul ginocchio destro, tira la coscia al petto.',t:'Testa giù, spalle rilassate.'},
+ {p:'rana',q:'malasana deep squat',n:'La rana',h:'Accosciata profonda, gomiti che spingono le ginocchia in fuori.',t:'Talloni che si alzano? Asciugamano sotto.'}
+];
+
+const P={
+ marcia:{h:[60,14],l:[[60,22,60,50],[48,42,60,28,72,40],[58,80,60,50,74,54,72,70]]},
+ calci:{h:[60,14],l:[[60,22,60,50],[50,40,60,28,70,38,76,30],[60,80,60,50,54,68,44,56]]},
+ pendolo:{h:[48,14],w:20,l:[[48,22,48,50],[22,34,48,30],[48,80,48,50],[48,50,74,72]],a:'M38 76 Q60 92 84 66'},
+ ponte:{h:[76,44],l:[[40,76,104,76],[40,76,68,52],[64,56,98,70]]},
+ farfalla:{h:[60,26],l:[[60,72,60,34],[60,72,24,66,56,80],[60,72,96,66,64,80],[60,44,44,60,56,78],[60,44,76,60,64,78]]},
+ cav:{h:[56,18],c:1,l:[[56,54,56,26],[20,80,40,80,56,54,82,58,82,80],[56,34,70,46,80,56]]},
+ fen:{h:[48,14],w:20,l:[[48,22,48,50],[22,34,48,30],[48,80,48,50],[48,50,49,70,62,54],[48,30,64,42,62,54]]},
+ muro:{h:[86,22],w:102,l:[[62,52,80,30],[80,32,100,32],[25,80,62,52],[62,52,80,64,76,80]]},
+ quattro:{h:[18,72],l:[[26,76,62,76],[62,76,70,46,96,46],[62,76,90,64,72,50],[34,74,54,58,68,56]]},
+ rana:{h:[60,26],l:[[60,66,60,34],[40,80,28,58,60,66,92,58,80,80],[60,42,36,56,58,50],[60,42,84,56,62,50]]}
+};
+function fig(k,cls){const p=P[k];let g='<line x1="4" y1="82" x2="116" y2="82" class="gr"/>';
+ if(p.w)g+=`<rect x="${p.w-3}" y="4" width="6" height="78" rx="2" class="wl"/>`;
+ if(p.c)g+='<ellipse cx="40" cy="81" rx="12" ry="4" class="wl"/>';
+ if(p.a)g+=`<path d="${p.a}" class="ar"/>`;
+ g+=p.l.map(a=>`<polyline points="${a.join(' ')}"/>`).join('');
+ g+=`<circle cx="${p.h[0]}" cy="${p.h[1]}" r="8" class="hd"/>`;
+ return `<svg class="${cls}" viewBox="0 0 120 90" aria-hidden="true">${g}</svg>`}
+const gl=q=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(q);
+const PREP=10,$=id=>document.getElementById(id),C=553;
+let hold=20,mix=false,i=0,phase='idle',rem=0,tick=null,actx=null;
+const dur=e=>e.fix?e.d:hold;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const full=e=>dur(e);
+const total=()=>EX.reduce((a,e)=>a+full(e)+PREP,0);
+function unlock(){try{if(!voiceOn&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);voiceOn=true}}catch(e){}
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state!=='running')actx.resume();
+ const b=actx.createBuffer(1,1,22050),src=actx.createBufferSource();src.buffer=b;src.connect(actx.destination);src.start(0)}catch(e){}}
+['pointerdown','touchend','click','keydown'].forEach(t=>document.addEventListener(t,unlock,{capture:true,passive:true}));
+function beep(f,l){try{if(!actx)return;if(actx.state!=='running')actx.resume();const t=actx.currentTime+.02,o=actx.createOscillator(),g=actx.createGain();o.type='square';o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+l);o.start(t);o.stop(t+l+.05)}catch(e){}}
+function seq(n,g){n.forEach((f,k)=>setTimeout(()=>beep(f,.3),k*(g||180)))}
+const sndStart=()=>beep(1500,.5);
+const sndKids=()=>seq([784,1046,784,1046],140);
+const sndEnd=()=>seq([1318,988,659],240);
+let msg='',voiceOn=false;
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';try{const vs=speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang));const f=vs.find(v=>/alice|federica|elsa|isabella|female|donna/i.test(v.name));if(f||vs[0])u.voice=f||vs[0]}catch(e){}u.rate=1;u.volume=1;speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),350)}catch(e){}}
+function alertKids(){const a=$('kids');a.classList.add('show');clearTimeout(alertKids.t);alertKids.t=setTimeout(()=>a.classList.remove('show'),3500)}
+function list(){$('list').innerHTML=EX.map((e,k)=>`<li data-k="${k}" class="${k===i&&phase!=='idle'?'cur':k<i?'done':''}"><span class="n">${k+1}</span>${fig(e.p,'th')}<span><b>${e.n}</b><small>${e.fix?'Riscaldamento':'Allungamento'}</small></span><span class="t">${dur(e)} s</span></li>`).join('')}
+function draw(){
+ const e=EX[i],ph=phase==='pause'?pPhase:phase,d=ph==='prep'?PREP:dur(e);
+ $('time').textContent=fmt(phase==='idle'?dur(e):rem);
+ $('arc').style.strokeDashoffset=phase==='idle'?0:C*(1-rem/d);
+ $('phase').textContent=phase==='prep'?'Preparatevi':phase==='go'&&e.fix?'Riscaldamento '+e.d+' s':phase==='go'?(mix&&!e.fix?(rem>20?'Tutti insieme':'Solo papà!'):'Tenete!'):phase==='pause'?'In pausa':'Pronti?';
+ $('tap').textContent=tick?'Tocca per fermare':phase==='idle'?'Tocca per partire':'Tocca per ripartire';
+ if(phase!=='idle'){$('now').textContent=e.n;$('how').textContent=e.h;$('tip').innerHTML=(e.fix?'':e.t+' ')+`<a href="${gl(e.q)}" target="_blank" rel="noopener">Vedi foto vere</a>`}
+ $('pose').innerHTML=fig(e.p,'bigp');
+ $('go').textContent=tick?'Pausa':phase==='idle'?'Via':'Riprendi';
+ $('stepN').textContent=`Esercizio ${i+1} di ${EX.length}`;
+ const done=EX.slice(0,i).reduce((a,x)=>a+full(x)+PREP,0);
+ $('bar').style.width=(phase==='idle'&&i===0?0:done/total()*100)+'%';
+ $('left').textContent='Totale '+Math.round(total()/60)+' min';
+ list();
+}
+function startStep(){phase='prep';rem=PREP;draw()}
+function step(){
+ rem--;
+ const e=EX[i];
+ if(phase==='go'&&mix&&!e.fix&&rem===20){sndKids();say('Bambine basta, solo papà');alertKids()}
+ else if((rem<=3&&rem>0)||(phase==='go'&&mix&&!e.fix&&rem>20&&rem<=23))beep(1000,.15);
+ if(rem<=0){
+  if(phase==='prep'){phase='go';msg='';rem=dur(EX[i]);sndStart()}
+  else if(i<EX.length-1){i++;msg='';sndEnd();startStep()}
+  else{finish();return}
+ }
+ draw();
+}
+function play(){if(tick)return;if(phase==='idle')startStep();else if(phase==='pause')phase=pPhase;tick=setInterval(step,1000);draw()}
+let pPhase='go';
+function pause(){clearInterval(tick);tick=null;pPhase=phase;phase='pause';draw()}
+function finish(){clearInterval(tick);tick=null;msg='';sndEnd();setTimeout(()=>seq([784,988,1175,1568],170),900);mark(key(new Date()),true);$('modal').classList.add('show');i=0;phase='idle';$('now').textContent='Routine completata!';$('how').textContent='Ci vediamo domani sera.';$('tip').textContent='';draw();$('bar').style.width='100%'}
+function jump(k){const n=Math.max(0,Math.min(EX.length-1,k));const was=!!tick;clearInterval(tick);tick=null;i=n;msg='';rem=PREP;
+ if(was){phase='prep';tick=setInterval(step,1000)}else{phase='pause';pPhase='prep'}
+ draw()}
+const tog=()=>{unlock();tick?pause():play()};
+$('go').onclick=tog;$('ring').onclick=tog;$('ring').onkeydown=ev=>{if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();tog()}};
+$('next').onclick=()=>jump(i+1);$('prev').onclick=()=>jump(i-1);
+$('reset').onclick=()=>{clearInterval(tick);tick=null;i=0;phase='idle';$('now').textContent='Premi Via per iniziare';$('how').textContent='Il timer vi guida esercizio per esercizio, con un suono a ogni cambio.';$('tip').textContent='';draw()};
+$('list').onclick=ev=>{const l=ev.target.closest('li');if(l){jump(+l.dataset.k)}};
+function mode(m){if(!['kid','ad','mix'].includes(m))m='kid';hold=m==='kid'?20:40;mix=m==='mix';
+ $('mKid').classList.toggle('on',m==='kid');$('mAd').classList.toggle('on',m==='ad');$('mMix').classList.toggle('on',mix);store('mode',m);draw()}
+$('mKid').onclick=()=>mode('kid');$('mAd').onclick=()=>mode('ad');$('mMix').onclick=()=>mode('mix');
+$('test').onclick=()=>{unlock();setTimeout(()=>seq([1000,1500]),60)};
+$('close').onclick=()=>$('modal').classList.remove('show');
+
+/* tabella */
+function load(k,d){try{const v=localStorage.getItem('stretch_'+k);return v?JSON.parse(v):d}catch(e){return d}}
+function store(k,v){try{localStorage.setItem('stretch_'+k,JSON.stringify(v))}catch(e){}}
+let log=load('log',{}),start=load('start',null);
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+if(!start){start=key(new Date());store('start',start)}
+function mark(k,v){if(v)log[k]=1;else delete log[k];store('log',log);week()}
+function week(){
+ const t=new Date(),dow=(t.getDay()+6)%7,mon=new Date(t);mon.setDate(t.getDate()-dow);
+ const L=['L','M','M','G','V','S','D'];let n=0,h='';
+ for(let d=0;d<7;d++){const x=new Date(mon);x.setDate(mon.getDate()+d);const k=key(x),ok=!!log[k];if(ok)n++;
+  h+=`<button class="day${ok?' ok':''}${d===dow?' today':''}" data-k="${k}" aria-pressed="${ok}" aria-label="${x.toLocaleDateString('it-IT',{weekday:'long',day:'numeric'})}">${L[d]}<br>${x.getDate()}</button>`}
+ $('week').innerHTML=h;$('sWeek').textContent=n+'/7';$('sTot').textContent=Object.keys(log).length;
+ const s=new Date(start+'T12:00');$('sWk').textContent=Math.min(6,Math.floor((t-s)/6048e5)+1);
+}
+$('week').onclick=ev=>{const b=ev.target.closest('.day');if(b)mark(b.dataset.k,!log[b.dataset.k])};
+mode(load('mode','kid'));week();
+}
+</script>
+</body>
+</html>
