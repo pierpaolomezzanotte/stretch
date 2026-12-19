@@ -61,6 +61,8 @@ li b{display:block}li small{color:var(--soft)}
 li .t{font-weight:700;white-space:nowrap;color:var(--soft)}
 li.cur{border-color:var(--cor);background:var(--cor2)}li.cur .n{background:var(--cor);color:#fff}
 .leg{font-weight:700;font-size:14px}
+.sbar{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--cor);z-index:20}
+.wlb{float:right;font-size:12px;font-weight:800;background:rgba(255,255,255,.95);color:#e03a1e;border-radius:99px;padding:3px 10px;margin-top:6px}
 @media(prefers-reduced-motion:reduce){.bigp .mu{animation:none}.kids{transition:none}}
 li.done .n{background:var(--tea);color:#fff}li.done b{text-decoration:line-through;opacity:.6}
 .grid2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
@@ -79,15 +81,16 @@ li.done .n{background:var(--tea);color:#fff}li.done b{text-decoration:line-throu
 .modal button{color:var(--cor);margin-top:14px}
 
 svg polyline{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-svg .lb{stroke-width:6}svg .tr{stroke-width:9}svg .fr{opacity:.45}svg .mu{fill:#16325c;stroke:#fff;stroke-width:.8}svg .mf{stroke:#7fb2ff;stroke-width:.9;stroke-linecap:round}svg .fl{fill:currentColor;opacity:.14}.bigp .mu{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{fill:#2e6fd1}}svg .tw{stroke:#ffd23f;stroke-width:2.5;stroke-dasharray:3 3}
+svg .lb{stroke-width:6}svg .tr{stroke-width:9}svg .fr{opacity:.45}svg .mu{fill:#16325c;stroke:#fff;stroke-width:.8}svg .mf{stroke:#7fb2ff;stroke-width:.9;stroke-linecap:round}svg .fl{fill:currentColor;opacity:.14}.bigp .mu{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{fill:#0047c2}}svg .tw{stroke:#ffd23f;stroke-width:2.5;stroke-dasharray:3 3}
 svg line{stroke:currentColor}
 svg .hd{fill:currentColor}svg .gr{stroke-width:2;opacity:.35}svg .wl{fill:currentColor;opacity:.25;stroke:none}
 svg .ar{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:4 4;opacity:.6}
 .th{width:64px;height:48px;color:var(--tea)}li.cur .th{color:var(--cor)}
-.pose{background:rgba(255,255,255,.16);border-radius:18px;padding:8px 8px 10px;margin-bottom:12px;max-width:320px}
-.cue{text-align:center;font-weight:700;font-size:15px;min-height:22px}
-.leg{font-size:13px;opacity:.9;margin:-6px 0 10px}.leg i{display:inline-block;width:18px;height:8px;border-radius:4px;background:#16325c;margin-right:6px;vertical-align:middle}
-.bigp{width:100%;height:clamp(170px,52vw,250px);display:block;color:#fff}
+.pose{background:#fff;border-radius:18px;padding:8px 8px 10px;margin-bottom:12px;max-width:320px;box-shadow:0 6px 18px rgba(120,20,0,.18)}
+.cue{text-align:center;font-weight:800;font-size:15px;min-height:22px;color:#e03a1e}
+.leg{font-size:13px;opacity:.9;margin:-6px 0 10px}.leg i{display:inline-block;width:18px;height:8px;border-radius:4px;background:#1f7aff;margin-right:6px;vertical-align:middle;border:1.5px solid #fff}
+.bigp{width:100%;height:clamp(170px,52vw,250px);display:block;color:#1b1a2e}
+.bigp .fr{opacity:.32}.bigp .mu{fill:#1f7aff;stroke:#fff;stroke-width:1}.bigp .mf{stroke:#cfe3ff}.bigp .fl{fill:#ffd9cf;opacity:1}.bigp .gr{stroke:#ffb4a2;opacity:1}.bigp .wl{fill:#c9c4d6;opacity:1}.bigp .tw{stroke:#f2a900}
 .tip a{color:#fff;font-weight:700}
 @media(max-width:420px){li{grid-template-columns:30px 52px minmax(0,1fr) auto;padding:8px 10px;gap:8px}.th{width:52px;height:40px}}
 .kids{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-140%);background:var(--tea);color:#fff;border-radius:18px;padding:16px 22px;text-align:center;z-index:8;box-shadow:0 10px 30px rgba(0,0,0,.25);transition:transform .35s;width:min(92vw,420px)}
@@ -105,6 +108,12 @@ svg .ar{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:4 4;opacit
  .big{font-size:clamp(60px,17vw,76px)}
  .phase{font-size:14px}.tap{font-size:13px}
  .cue{font-size:18px}
+ .ctrl{order:-1;display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px;margin-top:4px}
+ .ctrl #prev{order:1}.ctrl #go{order:2;font-size:19px;min-height:54px}.ctrl #next{order:3}
+ .ctrl #prev,.ctrl #next{min-height:54px}
+ .ctrl #reset{order:4}.ctrl #test{order:5}.ctrl #mus{order:6}
+ .ctrl #reset,.ctrl #test,.ctrl #mus{min-height:40px;font-size:14px;padding:0 6px}
+ .bar{order:-1;margin-top:6px;width:100%;align-self:stretch}.meta{order:-1;width:100%;align-self:stretch;display:flex;justify-content:space-between;gap:8px}
  .now{font-size:22px;margin-top:4px}
 }
 @media(max-width:600px) and (max-height:760px){.ring{width:min(54vw,210px)}}
@@ -114,7 +123,9 @@ svg .ar{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:4 4;opacit
 </style>
 </head>
 <body>
+<div class="sbar"></div>
 <section class="band top"><div class="wrap">
+  <span class="wlb" id="wlb" hidden>Schermo acceso</span>
   <h1>Stretching in famiglia</h1>
   <p>Gambe più flessibili in 7–21 minuti, tutti insieme, la sera prima di dormire.</p>
   <div class="hero">
@@ -322,8 +333,9 @@ function musStart(){if(!musOn||musT||!actx)return;musNext=actx.currentTime+.05;m
 function musStop(){clearInterval(musT);musT=null}
 function musBtn(){$('mus').textContent='Musica: '+(musOn?'sì':'no');$('mus').setAttribute('aria-pressed',musOn);$('mus').classList.toggle('on',musOn)}
 
-let wl=null;async function wake(on){try{if(on&&'wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&tick)wake(true)});
+let wl=null;async function wake(on){try{if(on&&'wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');$('wlb').hidden=false;wl.addEventListener('release',()=>{wl=null;$('wlb').hidden=true})}else if(!on&&wl){const w=wl;wl=null;await w.release()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake(true)});
+['pointerdown','touchend','click'].forEach(t=>document.addEventListener(t,()=>wake(true),{passive:true}));
 function list(){$('list').innerHTML=EX.map((e,k)=>`<li data-k="${k}" class="${k===i&&phase!=='idle'?'cur':k<i?'done':''}"><span class="n">${k+1}</span>${fig(e.p,'th')}<span><b>${e.n}</b><small>${e.fix?'Riscaldamento':e.ad?'Solo adulto · anche e femorali':'Allungamento'}</small></span><span class="t">${dur(e)} s</span></li>`).join('')}
 function draw(){
  const e=EX[i],ph=phase==='pause'?pPhase:phase,d=ph==='prep'?prepFor(i):dur(e);
@@ -355,15 +367,15 @@ function step(){
 }
 function play(){if(tick)return;wake(true);unlock();musStart();if(phase==='idle')startStep();else if(phase==='pause')phase=pPhase;tick=setInterval(step,1000);draw()}
 let pPhase='go';
-function pause(){clearInterval(tick);tick=null;wake(false);musStop();pPhase=phase;phase='pause';draw()}
-function finish(){clearInterval(tick);tick=null;wake(false);musStop();msg='';sndEnd();setTimeout(()=>seq([784,988,1175,1568],170),900);mark(key(new Date()),true);$('modal').classList.add('show');i=0;phase='idle';$('now').textContent='Routine completata!';$('how').textContent='Ci vediamo domani sera.';$('tip').textContent='';draw();$('bar').style.width='100%'}
+function pause(){clearInterval(tick);tick=null;musStop();pPhase=phase;phase='pause';draw()}
+function finish(){clearInterval(tick);tick=null;musStop();msg='';sndEnd();setTimeout(()=>seq([784,988,1175,1568],170),900);mark(key(new Date()),true);$('modal').classList.add('show');i=0;phase='idle';$('now').textContent='Routine completata!';$('how').textContent='Ci vediamo domani sera.';$('tip').textContent='';draw();$('bar').style.width='100%'}
 function jump(k){const n=Math.max(0,Math.min(EX.length-1,k));const was=!!tick;clearInterval(tick);tick=null;i=n;msg='';rem=prepFor(i);
  if(was){phase='prep';tick=setInterval(step,1000)}else{phase='pause';pPhase='prep'}
  draw()}
 const tog=()=>{unlock();tick?pause():play()};
 $('go').onclick=tog;$('ring').onclick=tog;$('ring').onkeydown=ev=>{if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();tog()}};
 $('next').onclick=()=>jump(i+1);$('prev').onclick=()=>jump(i-1);
-$('reset').onclick=()=>{clearInterval(tick);tick=null;wake(false);musStop();i=0;phase='idle';$('now').textContent='Premi Via per iniziare';$('how').textContent='Il timer vi guida esercizio per esercizio, con un suono a ogni cambio.';$('tip').textContent='';draw()};
+$('reset').onclick=()=>{clearInterval(tick);tick=null;musStop();i=0;phase='idle';$('now').textContent='Premi Via per iniziare';$('how').textContent='Il timer vi guida esercizio per esercizio, con un suono a ogni cambio.';$('tip').textContent='';draw()};
 $('list').onclick=ev=>{const l=ev.target.closest('li');if(l){jump(+l.dataset.k)}};
 function mode(m){if(!['kid','ad','mix'].includes(m))m='kid';const nx=m==='ad'?ALL:ALL.filter(e=>!e.ad);if(nx.length!==EX.length){clearInterval(tick);tick=null;EX=nx;i=0;phase='idle'}hold=m==='kid'?20:m==='mix'?30:40;mix=m==='mix';
  $('mKid').classList.toggle('on',m==='kid');$('mAd').classList.toggle('on',m==='ad');$('mMix').classList.toggle('on',mix);store('mode',m);draw()}
@@ -388,7 +400,7 @@ function week(){
  const s=new Date(start+'T12:00');$('sWk').textContent=Math.min(6,Math.floor((t-s)/6048e5)+1);
 }
 $('week').onclick=ev=>{const b=ev.target.closest('.day');if(b)mark(b.dataset.k,!log[b.dataset.k])};
-mode(load('mode','kid'));week();musOn=!!load('mus',false);musBtn();
+mode(load('mode','kid'));week();wake(true);musOn=!!load('mus',false);musBtn();
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const ease=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
 function cueT(k,ts){const x=SX[k];if(RM.matches)return[1,''];
