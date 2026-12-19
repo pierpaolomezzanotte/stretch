@@ -124,6 +124,7 @@ svg .ar{fill:none;stroke:currentColor;stroke-width:2;stroke-dasharray:4 4;opacit
         <button id="next" aria-label="Esercizio successivo">Salta</button>
         <button id="reset">Ricomincia</button>
         <button id="test">Prova suono</button>
+        <button id="mus" aria-pressed="false">Musica: no</button>
       </div>
       <div class="bar"><i id="bar"></i></div>
       <div class="meta"><span id="stepN">Esercizio 0 di 0</span><span id="left">Totale 0 min</span></div>
@@ -280,6 +281,22 @@ const sndEnd=()=>seq([1318,988,659],240);
 let msg='',voiceOn=false;
 function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='it-IT';try{const vs=speechSynthesis.getVoices().filter(v=>/^it/i.test(v.lang));const f=vs.find(v=>/alice|federica|elsa|isabella|female|donna/i.test(v.name));if(f||vs[0])u.voice=f||vs[0]}catch(e){}u.rate=1;u.volume=1;speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),350)}catch(e){}}
 function alertKids(){const a=$('kids');a.classList.add('show');clearTimeout(alertKids.t);alertKids.t=setTimeout(()=>a.classList.remove('show'),3500)}
+
+/* musica originale stile 8-bit */
+const MEL=[67,0,72,74,76,0,74,72, 69,0,72,0,74,0,0,0, 76,0,79,76,74,0,72,74, 76,0,0,0,72,0,0,0,
+ 77,0,76,74,72,0,69,72, 74,0,76,0,67,0,0,0, 72,0,76,79,81,0,79,76, 74,0,72,0,72,0,0,0];
+const BAS=[48,55,57,52, 53,48,55,55, 48,55,57,52, 53,55,48,48];
+let musOn=false,musT=null,musStep=0,musNext=0;
+const mf=n=>440*2**((n-69)/12);
+function note(f,t,d,type,v){const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.02)}
+function musLoop(){if(!actx)return;const st=.18;while(musNext<actx.currentTime+.3){const k=musStep%64;
+ if(MEL[k])note(mf(MEL[k]),musNext,st*.9,'square',.035);
+ if(k%4===0)note(mf(BAS[(k/4)%16]),musNext,st*3.6,'triangle',.09);
+ if(k%2===1)note(3000,musNext,.03,'square',.006);
+ musNext+=st;musStep++}}
+function musStart(){if(!musOn||musT||!actx)return;musNext=actx.currentTime+.05;musT=setInterval(musLoop,60)}
+function musStop(){clearInterval(musT);musT=null}
+function musBtn(){$('mus').textContent='Musica: '+(musOn?'sì':'no');$('mus').setAttribute('aria-pressed',musOn);$('mus').classList.toggle('on',musOn)}
 function list(){$('list').innerHTML=EX.map((e,k)=>`<li data-k="${k}" class="${k===i&&phase!=='idle'?'cur':k<i?'done':''}"><span class="n">${k+1}</span>${fig(e.p,'th')}<span><b>${e.n}</b><small>${e.fix?'Riscaldamento':e.ad?'Solo adulto · anche e femorali':'Allungamento'}</small></span><span class="t">${dur(e)} s</span></li>`).join('')}
 function draw(){
  const e=EX[i],ph=phase==='pause'?pPhase:phase,d=ph==='prep'?prepFor(i):dur(e);
@@ -309,21 +326,22 @@ function step(){
  }
  draw();
 }
-function play(){if(tick)return;if(phase==='idle')startStep();else if(phase==='pause')phase=pPhase;tick=setInterval(step,1000);draw()}
+function play(){if(tick)return;unlock();musStart();if(phase==='idle')startStep();else if(phase==='pause')phase=pPhase;tick=setInterval(step,1000);draw()}
 let pPhase='go';
-function pause(){clearInterval(tick);tick=null;pPhase=phase;phase='pause';draw()}
-function finish(){clearInterval(tick);tick=null;msg='';sndEnd();setTimeout(()=>seq([784,988,1175,1568],170),900);mark(key(new Date()),true);$('modal').classList.add('show');i=0;phase='idle';$('now').textContent='Routine completata!';$('how').textContent='Ci vediamo domani sera.';$('tip').textContent='';draw();$('bar').style.width='100%'}
+function pause(){clearInterval(tick);tick=null;musStop();pPhase=phase;phase='pause';draw()}
+function finish(){clearInterval(tick);tick=null;musStop();msg='';sndEnd();setTimeout(()=>seq([784,988,1175,1568],170),900);mark(key(new Date()),true);$('modal').classList.add('show');i=0;phase='idle';$('now').textContent='Routine completata!';$('how').textContent='Ci vediamo domani sera.';$('tip').textContent='';draw();$('bar').style.width='100%'}
 function jump(k){const n=Math.max(0,Math.min(EX.length-1,k));const was=!!tick;clearInterval(tick);tick=null;i=n;msg='';rem=prepFor(i);
  if(was){phase='prep';tick=setInterval(step,1000)}else{phase='pause';pPhase='prep'}
  draw()}
 const tog=()=>{unlock();tick?pause():play()};
 $('go').onclick=tog;$('ring').onclick=tog;$('ring').onkeydown=ev=>{if(ev.key===' '||ev.key==='Enter'){ev.preventDefault();tog()}};
 $('next').onclick=()=>jump(i+1);$('prev').onclick=()=>jump(i-1);
-$('reset').onclick=()=>{clearInterval(tick);tick=null;i=0;phase='idle';$('now').textContent='Premi Via per iniziare';$('how').textContent='Il timer vi guida esercizio per esercizio, con un suono a ogni cambio.';$('tip').textContent='';draw()};
+$('reset').onclick=()=>{clearInterval(tick);tick=null;musStop();i=0;phase='idle';$('now').textContent='Premi Via per iniziare';$('how').textContent='Il timer vi guida esercizio per esercizio, con un suono a ogni cambio.';$('tip').textContent='';draw()};
 $('list').onclick=ev=>{const l=ev.target.closest('li');if(l){jump(+l.dataset.k)}};
 function mode(m){if(!['kid','ad','mix'].includes(m))m='kid';const nx=m==='ad'?ALL:ALL.filter(e=>!e.ad);if(nx.length!==EX.length){clearInterval(tick);tick=null;EX=nx;i=0;phase='idle'}hold=m==='kid'?20:m==='mix'?30:40;mix=m==='mix';
  $('mKid').classList.toggle('on',m==='kid');$('mAd').classList.toggle('on',m==='ad');$('mMix').classList.toggle('on',mix);store('mode',m);draw()}
 $('mKid').onclick=()=>mode('kid');$('mAd').onclick=()=>mode('ad');$('mMix').onclick=()=>mode('mix');
+$('mus').onclick=()=>{unlock();musOn=!musOn;store('mus',musOn);musBtn();if(musOn&&tick)musStart();if(!musOn)musStop()};
 $('test').onclick=()=>{unlock();setTimeout(()=>seq([1000,1500]),60)};
 $('close').onclick=()=>$('modal').classList.remove('show');
 
@@ -343,7 +361,7 @@ function week(){
  const s=new Date(start+'T12:00');$('sWk').textContent=Math.min(6,Math.floor((t-s)/6048e5)+1);
 }
 $('week').onclick=ev=>{const b=ev.target.closest('.day');if(b)mark(b.dataset.k,!log[b.dataset.k])};
-mode(load('mode','kid'));week();
+mode(load('mode','kid'));week();musOn=!!load('mus',false);musBtn();
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const ease=x=>x<.5?2*x*x:1-((-2*x+2)**2)/2;
 function cueT(k,ts){const x=SX[k];if(RM.matches)return[1,''];
